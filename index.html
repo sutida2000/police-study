@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตารางเรียนนายสิบตำรวจ</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B5EA6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ตำรวจ">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { min-height:100vh; background:linear-gradient(135deg,#EFF6FF 0%,#F0FDF4 100%); font-family:'Segoe UI',Tahoma,sans-serif; padding:16px; }
+
+  .header { background:linear-gradient(135deg,#1B5EA6,#2E75B6); border-radius:16px; padding:20px 24px; color:#fff; margin-bottom:12px; box-shadow:0 4px 20px rgba(27,94,166,0.3); }
+  .header-label { font-size:11px; opacity:.8; letter-spacing:2px; text-transform:uppercase; margin-bottom:4px; }
+  .header-title { font-size:22px; font-weight:800; margin-bottom:4px; }
+  .header-sub { font-size:13px; opacity:.85; }
+  .stats { margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; }
+  .stat-box { background:rgba(255,255,255,0.15); border-radius:10px; padding:8px 12px; text-align:center; min-width:70px; flex:1; }
+  .stat-num { font-size:22px; font-weight:800; }
+  .stat-label { font-size:10px; opacity:.8; }
+
+  /* COUNTDOWN */
+  .countdown-box { background:linear-gradient(135deg,#0F3460,#1B5EA6); border-radius:14px; padding:16px 20px; color:#fff; margin-bottom:12px; text-align:center; box-shadow:0 4px 16px rgba(15,52,96,0.4); }
+  .countdown-days { font-size:56px; font-weight:900; line-height:1; color:#FFD700; }
+  .countdown-label { font-size:14px; opacity:.85; margin-top:4px; }
+  .countdown-date { font-size:12px; opacity:.6; margin-top:6px; }
+  .countdown-bar-wrap { margin-top:12px; background:rgba(255,255,255,0.15); border-radius:10px; height:8px; overflow:hidden; }
+  .countdown-bar { height:100%; background:linear-gradient(90deg,#FFD700,#FF8C00); border-radius:10px; transition:width 0.5s; }
+
+  /* TIMER */
+  .timer-section { background:#fff; border-radius:14px; margin-bottom:12px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,0.08); }
+  .timer-title { background:linear-gradient(135deg,#7C3AED,#A855F7); color:#fff; padding:12px 16px; font-size:15px; font-weight:700; }
+  .timer-body { padding:16px; }
+  .timer-select { width:100%; padding:10px 12px; border-radius:10px; border:2px solid #E2E8F0; font-size:14px; color:#1E293B; margin-bottom:12px; background:#F8FAFC; }
+  .timer-display { font-size:48px; font-weight:900; color:#7C3AED; text-align:center; letter-spacing:4px; margin:8px 0; font-variant-numeric:tabular-nums; }
+  .timer-btns { display:flex; gap:8px; margin-bottom:12px; }
+  .timer-btn { flex:1; padding:12px; border:none; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; transition:all 0.15s; }
+  .btn-start { background:#7C3AED; color:#fff; }
+  .btn-start:active { background:#6D28D9; }
+  .btn-stop { background:#EF4444; color:#fff; }
+  .btn-stop:active { background:#DC2626; }
+  .btn-reset { background:#E2E8F0; color:#64748B; }
+  .btn-reset:active { background:#CBD5E1; }
+  .btn-save { width:100%; padding:12px; border:none; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; background:linear-gradient(135deg,#16A34A,#22C55E); color:#fff; display:none; }
+  .btn-save:active { background:#15803D; }
+
+  /* TOTAL TIME */
+  .total-time-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .total-time-card { background:#F8FAFC; border-radius:10px; padding:10px; text-align:center; border:1px solid #E2E8F0; }
+  .total-time-num { font-size:20px; font-weight:800; color:#7C3AED; }
+  .total-time-label { font-size:11px; color:#64748B; margin-top:2px; }
+  .subject-time-list { margin-top:12px; }
+  .subject-time-row { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid #F1F5F9; font-size:13px; }
+  .subject-time-row:last-child { border-bottom:none; }
+  .subject-time-name { font-weight:600; color:#1E293B; }
+  .subject-time-val { color:#7C3AED; font-weight:700; }
+
+  /* MOTIVATION */
+  .motivation-box { background:linear-gradient(135deg,#0ea5e9,#2563eb); border-radius:14px; padding:18px 20px; color:#fff; margin-bottom:12px; box-shadow:0 4px 16px rgba(14,165,233,0.3); position:relative; overflow:hidden; }
+  .motivation-box::before { content:"💪"; position:absolute; right:16px; top:12px; font-size:36px; opacity:0.3; }
+  .motivation-text { font-size:20px; font-weight:800; line-height:1.5; }
+  .motivation-sub { font-size:13px; opacity:.8; margin-top:6px; }
+  .motivation-btn { margin-top:10px; background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.4); color:#fff; border-radius:20px; padding:6px 16px; font-size:12px; cursor:pointer; }
+
+  /* SCORE */
+  .score-section { background:#fff; border-radius:14px; margin-bottom:10px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,0.08); }
+  .score-title { background:linear-gradient(135deg,#1B5EA6,#2E75B6); color:#fff; padding:12px 16px; font-size:15px; font-weight:700; }
+  .score-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .score-table th { background:#EFF6FF; color:#1B5EA6; font-size:12px; padding:8px 10px; text-align:center; border-bottom:1px solid #DBEAFE; }
+  .score-table th:first-child { text-align:left; }
+  .score-table td { padding:7px 10px; text-align:center; border-bottom:1px solid #F1F5F9; }
+  .score-table td:first-child { text-align:left; font-weight:600; }
+  .score-table tr:last-child td { border-bottom:none; font-weight:700; background:#F8FAFC; }
+  .score-table .sep td { background:#F8FAFC; font-size:11px; color:#6B7280; padding:4px 10px; }
+  .plus { color:#16A34A; font-weight:700; }
+  .warn { color:#DC2626; font-weight:700; }
+  .pass-badge { display:inline-block; font-size:10px; padding:1px 6px; border-radius:10px; }
+  .pass { background:#DCFCE7; color:#16A34A; }
+  .fail { background:#FEE2E2; color:#DC2626; }
+
+  /* CARDS */
+  .card { background:#fff; border-radius:14px; margin-bottom:10px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,0.08); border:2px solid transparent; transition:all 0.2s; }
+  .card.open { box-shadow:0 4px 20px rgba(27,94,166,0.15); border-color:var(--color); }
+  .card-header { width:100%; background:#fff; border:none; padding:14px 16px; cursor:pointer; text-align:left; display:flex; align-items:center; gap:12px; }
+  .card.open .card-header { background:var(--bg); }
+  .icon-circle { width:44px; height:44px; border-radius:12px; background:var(--color); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; flex-shrink:0; }
+  .card-info { flex:1; min-width:0; }
+  .card-name { font-weight:700; font-size:16px; color:var(--color); }
+  .card-month { font-size:11px; background:var(--bg); color:var(--color); border-radius:20px; padding:2px 8px; font-weight:600; margin-left:8px; }
+  .card-note { font-size:11px; color:#64748B; margin-top:2px; }
+  .progress-row { margin-top:6px; display:flex; align-items:center; gap:8px; }
+  .progress-bar { flex:1; height:6px; background:#E2E8F0; border-radius:3px; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:3px; background:var(--color); transition:width 0.3s; }
+  .progress-text { font-size:12px; color:#64748B; white-space:nowrap; }
+  .arrow { font-size:18px; color:#94A3B8; transition:transform 0.2s; flex-shrink:0; }
+  .card.open .arrow { transform:rotate(180deg); }
+  .card-body { display:none; padding:8px 16px 16px; border-top:1px solid var(--bg); }
+  .card.open .card-body { display:block; }
+  .check-grid { display:flex; flex-wrap:wrap; gap:6px; }
+  .check-btn { width:34px; height:34px; border-radius:6px; border:2px solid #CBD5E1; background:#F8FAFC; color:#94A3B8; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-weight:bold; transition:all 0.15s; flex-shrink:0; }
+  .check-btn.checked { background:var(--color); border-color:var(--color); color:#fff; }
+  .reset-btn { margin-top:10px; font-size:12px; color:#EF4444; background:none; border:1px solid #FCA5A5; border-radius:6px; padding:4px 10px; cursor:pointer; display:none; }
+  .footer { text-align:center; font-size:12px; color:#94A3B8; margin-top:8px; padding-bottom:20px; }
+
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1E293B; color:#fff; padding:10px 20px; border-radius:20px; font-size:13px; opacity:0; transition:opacity 0.3s; pointer-events:none; z-index:999; white-space:nowrap; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-label">Borntobe Police</div>
+  <div class="header-title">ตารางเรียนนายสิบตำรวจ</div>
+  <div class="header-sub">สายอำนวยการ / พิสูจน์หลักฐาน &nbsp;|&nbsp; วันสอบ 29 พ.ย. 69</div>
+  <div class="stats">
+    <div class="stat-box"><div class="stat-num" id="total-checked">0</div><div class="stat-label">ครั้งเรียนแล้ว</div></div>
+    <div class="stat-box"><div class="stat-num" id="total-remain">0</div><div class="stat-label">ครั้งที่เหลือ</div></div>
+    <div class="stat-box"><div class="stat-num" id="total-pct">0%</div><div class="stat-label">คืบหน้า</div></div>
+    <div class="stat-box"><div class="stat-num" id="total-hrs">0ชม.</div><div class="stat-label">เวลาสะสม</div></div>
+  </div>
+</div>
+
+<!-- COUNTDOWN -->
+<div class="countdown-box">
+  <div class="countdown-label">⏳ เหลืออีก</div>
+  <div class="countdown-days" id="days-left">—</div>
+  <div class="countdown-label">วัน จนถึงวันสอบ</div>
+  <div class="countdown-date">📅 วันสอบ: 29 พฤศจิกายน 2569</div>
+  <div class="countdown-bar-wrap">
+    <div class="countdown-bar" id="time-bar" style="width:0%"></div>
+  </div>
+  <div style="font-size:11px;opacity:.6;margin-top:4px" id="time-pct-label"></div>
+</div>
+
+<!-- TIMER -->
+<div class="timer-section">
+  <div class="timer-title">⏱️ จับเวลาเรียน</div>
+  <div class="timer-body">
+    <select class="timer-select" id="timer-subject">
+      <option value="eng">ภาษาอังกฤษ</option>
+      <option value="math">คณิตศาสตร์</option>
+      <option value="law">กฎหมาย</option>
+      <option value="com">คอมพิวเตอร์</option>
+      <option value="thai">ภาษาไทย</option>
+      <option value="sar">สารบรรณ</option>
+    </select>
+    <div class="timer-display" id="timer-display">00:00:00</div>
+    <div class="timer-btns">
+      <button class="timer-btn btn-start" id="btn-start" onclick="startTimer()">▶ เริ่ม</button>
+      <button class="timer-btn btn-stop" id="btn-stop" onclick="stopTimer()" style="display:none">⏸ หยุด</button>
+      <button class="timer-btn btn-reset" onclick="resetTimer()">↺ รีเซ็ต</button>
+    </div>
+    <button class="btn-save" id="btn-save" onclick="saveTime()">💾 บันทึกเวลานี้</button>
+
+    <!-- สะสมรายวิชา -->
+    <div class="subject-time-list" id="subject-time-list"></div>
+
+    <div class="total-time-grid">
+      <div class="total-time-card">
+        <div class="total-time-num" id="sum-hrs">0</div>
+        <div class="total-time-label">ชั่วโมงรวม</div>
+      </div>
+      <div class="total-time-card">
+        <div class="total-time-num" id="sum-min">0</div>
+        <div class="total-time-label">นาทีรวม</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOTIVATION -->
+<div class="motivation-box">
+  <div class="motivation-text" id="mot-text"></div>
+  <div class="motivation-sub" id="mot-sub"></div>
+  <button class="motivation-btn" onclick="nextMotivation()">เปลี่ยนข้อความ 🔄</button>
+</div>
+
+<!-- SCORE -->
+<div class="score-section">
+  <div class="score-title">📊 คะแนนสอบครั้งที่แล้ว vs เป้าหมาย</div>
+  <table class="score-table">
+    <tr><th>วิชา</th><th>เต็ม</th><th>ครั้งที่แล้ว</th><th>เป้าหมาย</th><th>ต้องเพิ่ม</th></tr>
+    <tr><td>ความรู้ทั่วไป</td><td>20</td><td>12</td><td>16</td><td class="plus">+4</td></tr>
+    <tr><td>ภาษาไทย</td><td>20</td><td>15</td><td>17</td><td class="plus">+2</td></tr>
+    <tr class="sep"><td colspan="4">ส่วนที่ 1 รวม 40 — ต้องผ่าน 24 คะแนน</td><td><span class="pass-badge pass">✓ ผ่าน</span></td></tr>
+    <tr><td>คอมพิวเตอร์</td><td>40</td><td>29</td><td>35</td><td class="plus">+6</td></tr>
+    <tr><td>ระเบียบ/สารบรรณ</td><td>30</td><td>24</td><td>27</td><td class="plus">+3</td></tr>
+    <tr><td>กฎหมาย</td><td>25</td><td>12</td><td>18</td><td class="plus">+6</td></tr>
+    <tr><td>ภาษาอังกฤษ</td><td>15</td><td class="warn">2</td><td>7</td><td class="plus">+5</td></tr>
+    <tr class="sep"><td colspan="4">ส่วนที่ 2 รวม 110 — ต้องผ่าน 66 คะแนน</td><td><span class="pass-badge fail">✗ ต้องเพิ่ม</span></td></tr>
+    <tr><td>รวม</td><td>150</td><td>94</td><td style="color:#1B5EA6;font-weight:800">120</td><td class="plus">+26</td></tr>
+  </table>
+</div>
+
+<!-- SUBJECT CARDS -->
+<div id="cards"></div>
+<div class="footer">1 ครั้ง = 1.30–2.00 ชั่วโมง &nbsp;•&nbsp; ข้อมูลบันทึกในเครื่อง</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== COUNTDOWN =====
+function updateCountdown(){
+  const exam=new Date(2026,10,29);
+  const now=new Date();
+  const diff=Math.ceil((exam-now)/(1000*60*60*24));
+  document.getElementById("days-left").textContent=diff>0?diff:0;
+  const start=new Date(2026,5,1);
+  const total=(exam-start)/(1000*60*60*24);
+  const passed=(now-start)/(1000*60*60*24);
+  const pct=Math.min(100,Math.max(0,Math.round(passed/total*100)));
+  document.getElementById("time-bar").style.width=pct+"%";
+  document.getElementById("time-pct-label").textContent="เวลาผ่านไปแล้ว "+pct+"% ของช่วงเรียน";
+}
+updateCountdown();
+
+// ===== MOTIVATION =====
+const MOTIVATIONS=[
+  {text:"เหลืออีกแค่\nไม่กี่วัน\nจะได้ใช้ชีวิต\nตามที่ต้องการ",sub:"อดทนได้มั้ย พยายามได้มั้ย\nสู้ให้สุดแรง กายแรงใจได้ 💙"},
+  {text:"ทุกครั้งที่เรียน\nคือก้าวหนึ่ง\nที่เข้าใกล้\nเป้าหมาย",sub:"เรียนวันนี้ ชีวิตดีขึ้นวันพรุ่งนี้ 🌟"},
+  {text:"ภาษาอังกฤษ\nจาก 2 เป็น 7\nทำได้แน่นอน\nถ้าไม่หยุดเรียน",sub:"เพิ่มแค่วันละนิด ผลลัพธ์ยิ่งใหญ่ 📚"},
+  {text:"120 คะแนน\nไม่ใช่ฝัน\nถ้าวันนี้\nยังไม่หยุดสู้",sub:"จาก 94 → 120 ทำได้ค่ะ 💪"},
+  {text:"คนอื่นก็เหนื่อย\nแต่คนที่ชนะ\nคือคนที่\nสู้ต่อ",sub:"วันนี้เรียนแล้วหรือยัง? 🔥"},
+  {text:"29 พฤศจิกายน\nวันนั้น\nจะรู้ว่า\nความพยายามคุ้มค่า",sub:"ก้าวต่อไป อย่าหยุด 🚔"},
+];
+let motIdx=Math.floor(Math.random()*MOTIVATIONS.length);
+function showMotivation(i){
+  const m=MOTIVATIONS[i];
+  document.getElementById("mot-text").innerHTML=m.text.replace(/\n/g,"<br>");
+  document.getElementById("mot-sub").innerHTML=m.sub.replace(/\n/g,"<br>");
+}
+function nextMotivation(){ motIdx=(motIdx+1)%MOTIVATIONS.length; showMotivation(motIdx); }
+showMotivation(motIdx);
+
+// ===== TIMER =====
+let timerSec=0, timerInterval=null, timerRunning=false;
+const SUBJECT_NAMES={eng:"ภาษาอังกฤษ",math:"คณิตศาสตร์",law:"กฎหมาย",com:"คอมพิวเตอร์",thai:"ภาษาไทย",sar:"สารบรรณ"};
+
+function fmtTime(s){
+  const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+  return [h,m,ss].map(x=>String(x).padStart(2,"0")).join(":");
+}
+function startTimer(){
+  if(timerRunning) return;
+  timerRunning=true;
+  document.getElementById("btn-start").style.display="none";
+  document.getElementById("btn-stop").style.display="flex";
+  document.getElementById("btn-save").style.display="block";
+  timerInterval=setInterval(()=>{
+    timerSec++;
+    document.getElementById("timer-display").textContent=fmtTime(timerSec);
+  },1000);
+}
+function stopTimer(){
+  if(!timerRunning) return;
+  timerRunning=false;
+  clearInterval(timerInterval);
+  document.getElementById("btn-start").style.display="flex";
+  document.getElementById("btn-stop").style.display="none";
+}
+function resetTimer(){
+  stopTimer();
+  timerSec=0;
+  document.getElementById("timer-display").textContent="00:00:00";
+  document.getElementById("btn-save").style.display="none";
+}
+function saveTime(){
+  if(timerSec<10){ showToast("เวลาน้อยเกินไป"); return; }
+  const subId=document.getElementById("timer-subject").value;
+  const prev=timeData[subId]||0;
+  timeData[subId]=prev+timerSec;
+  saveTimeData();
+  renderTimeList();
+  updateTotalTime();
+  showToast("✅ บันทึก "+SUBJECT_NAMES[subId]+" "+fmtTime(timerSec)+" แล้ว");
+  resetTimer();
+}
+
+// time storage
+let timeData={};
+try{ timeData=JSON.parse(localStorage.getItem("police-time-v1")||"{}"); }catch{}
+function saveTimeData(){ try{ localStorage.setItem("police-time-v1",JSON.stringify(timeData)); }catch{} }
+
+function renderTimeList(){
+  const list=document.getElementById("subject-time-list");
+  const ids=["eng","math","law","com","thai","sar"];
+  const rows=ids.filter(id=>timeData[id]>0).map(id=>`
+    <div class="subject-time-row">
+      <span class="subject-time-name">${SUBJECT_NAMES[id]}</span>
+      <span class="subject-time-val">${fmtTime(timeData[id]||0)}</span>
+    </div>`).join("");
+  list.innerHTML=rows||'<div style="font-size:13px;color:#94A3B8;text-align:center;padding:8px">ยังไม่มีเวลาบันทึก</div>';
+}
+function updateTotalTime(){
+  const total=Object.values(timeData).reduce((a,b)=>a+b,0);
+  const h=Math.floor(total/3600), m=Math.floor((total%3600)/60);
+  document.getElementById("sum-hrs").textContent=h;
+  document.getElementById("sum-min").textContent=m;
+  document.getElementById("total-hrs").textContent=h+"ชม.";
+}
+renderTimeList();
+updateTotalTime();
+
+// ===== TOAST =====
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2500);
+}
+
+// ===== TRACKER =====
+const SUBJECTS=[
+  {id:"eng", name:"ภาษาอังกฤษ", total:35,startFrom:1,month:"มิ.ย. 69",    color:"#1B5EA6",bg:"#D6E4F0",note:"⚠️ จุดอ่อนหลัก — เป้า 7/15"},
+  {id:"math",name:"คณิตศาสตร์", total:41,startFrom:1,month:"ก.ค. 69",    color:"#2E7D32",bg:"#E8F5E9",note:""},
+  {id:"law", name:"กฎหมาย",     total:16,startFrom:1,month:"ส.ค. 69",    color:"#6A1B9A",bg:"#F3E5F5",note:""},
+  {id:"com", name:"คอมพิวเตอร์",total:24,startFrom:1,month:"ส.ค.-ก.ย. 69",color:"#E65100",bg:"#FFF3E0",note:""},
+  {id:"thai",name:"ภาษาไทย",    total:20,startFrom:1,month:"ก.ย. 69",    color:"#00695C",bg:"#E0F2F1",note:"✅ ทำได้ดีแล้ว 15/20"},
+  {id:"sar", name:"สารบรรณ",    total:null,startFrom:1,month:"ต.ค. 69",  color:"#795548",bg:"#EFEBE9",note:"วิชาสุดท้าย"},
+];
+let state={};
+try{ state=JSON.parse(localStorage.getItem("police-tracker-v3")||"{}"); }catch{}
+function save(){ try{ localStorage.setItem("police-tracker-v3",JSON.stringify(state)); }catch{} }
+function slots(sub){ return sub.total||30; }
+function getChecked(id){ return state[id]||[]; }
+
+function updateStats(){
+  let tc=0,ts=0;
+  SUBJECTS.forEach(s=>{ tc+=getChecked(s.id).length; ts+=slots(s); });
+  document.getElementById("total-checked").textContent=tc;
+  document.getElementById("total-remain").textContent=Math.max(0,ts-tc);
+  document.getElementById("total-pct").textContent=ts>0?Math.round(tc/ts*100)+"%":"0%";
+}
+
+function renderCard(sub){
+  const s=slots(sub),checked=getChecked(sub.id),pct=Math.round(checked.length/s*100);
+  const card=document.getElementById("card-"+sub.id);
+  card.querySelector(".icon-circle").textContent=checked.length>0&&checked.length===s?"✓":checked.length;
+  card.querySelector(".progress-fill").style.width=pct+"%";
+  card.querySelector(".progress-text").innerHTML=`${checked.length}/${sub.total||"?"} ครั้ง`;
+  const grid=card.querySelector(".check-grid");
+  grid.innerHTML="";
+  for(let i=0;i<s;i++){
+    const btn=document.createElement("button");
+    btn.className="check-btn"+(checked.includes(i)?" checked":"");
+    btn.style.setProperty("--color",sub.color);
+    btn.textContent=checked.includes(i)?"✓":(sub.startFrom+i);
+    btn.title="ครั้งที่ "+(sub.startFrom+i);
+    btn.onclick=()=>{
+      const cur=getChecked(sub.id);
+      state[sub.id]=cur.includes(i)?cur.filter(x=>x!==i):[...cur,i];
+      save(); renderCard(sub); updateStats();
+    };
+    grid.appendChild(btn);
+  }
+  const rb=card.querySelector(".reset-btn");
+  rb.style.display=checked.length>0?"inline-block":"none";
+}
+
+function buildCards(){
+  const container=document.getElementById("cards");
+  container.innerHTML="";
+  SUBJECTS.forEach(sub=>{
+    const div=document.createElement("div");
+    div.className="card"; div.id="card-"+sub.id;
+    div.style.setProperty("--color",sub.color);
+    div.style.setProperty("--bg",sub.bg);
+    div.innerHTML=`
+      <button class="card-header" onclick="toggleCard('${sub.id}')">
+        <div class="icon-circle">0</div>
+        <div class="card-info">
+          <div><span class="card-name">${sub.name}</span><span class="card-month">${sub.month}</span></div>
+          ${sub.note?`<div class="card-note">${sub.note}</div>`:""}
+          <div class="progress-row">
+            <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+            <span class="progress-text">0/${sub.total||"?"} ครั้ง</span>
+          </div>
+        </div>
+        <div class="arrow">▾</div>
+      </button>
+      <div class="card-body">
+        <div style="font-size:13px;color:#64748B;margin-bottom:8px">แตะที่ช่องเพื่อติ๊กครั้งที่เรียนแล้ว${sub.total===null?' <span style="color:#F59E0B">(ยังไม่ระบุจำนวน แสดง 30 ช่อง)</span>':''}</div>
+        <div class="check-grid"></div>
+        <button class="reset-btn" onclick="resetSub('${sub.id}')">รีเซ็ต</button>
+      </div>`;
+    container.appendChild(div);
+    renderCard(sub);
+  });
+  toggleCard("eng");
+}
+
+function toggleCard(id){ document.getElementById("card-"+id).classList.toggle("open"); }
+function resetSub(id){ state[id]=[]; save(); renderCard(SUBJECTS.find(s=>s.id===id)); updateStats(); }
+
+buildCards(); updateStats();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+</body>
+</html>
